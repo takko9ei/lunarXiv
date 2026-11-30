@@ -2,7 +2,7 @@ import { renameSync, rmSync } from "node:fs";
 import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { ROOT, loadPapers } from "./papers.mjs";
+import { MIN_FULL_TEXT_CHARACTERS, ROOT, loadPapers } from "./papers.mjs";
 import { paperPath, renderHome, renderLegacyDetail, renderPaper, renderSitemap } from "./render.mjs";
 
 const dist = join(ROOT, "dist");
@@ -43,6 +43,18 @@ async function build(papers, withPdf) {
       await generatePdfs(stage, papers, workspace);
     }
 
+    const report = {
+      pdfEnabled: withPdf,
+      minFullTextCharacters: MIN_FULL_TEXT_CHARACTERS,
+      papers: papers.map(({ metadata: { id }, fullText, warning }) => ({
+        id,
+        pdfSource: fullText ? "full.md" : "index.md",
+        fullTextCharacters: fullText?.characters ?? null,
+        warnings: warning ? [warning] : [],
+      })),
+    };
+    await writeFile(join(stage, "build-report.json"), JSON.stringify(report, null, 2) + "\n");
+
     // 发布前先完成全部产物，以便校验或 PDF 生成失败时保留上一次的站点。
     rmSync(dist, { recursive: true, force: true });
     renameSync(stage, dist);
@@ -54,11 +66,14 @@ async function build(papers, withPdf) {
 try {
   const { values } = parseArgs({ options: { validate: { type: "boolean" }, "skip-pdf": { type: "boolean" } } });
   const papers = await loadPapers();
-  console.log(`校验通过：${papers.length} 篇论文。`);
+  const warnings = papers.flatMap(({ warning }) => warning ? [warning] : []);
+  for (const { file, message } of warnings) console.warn(`警告 ${file} — ${message}`);
+  console.log(`校验通过：${papers.length} 篇论文，${warnings.length} 条全文警告。`);
   if (!values.validate) {
     const withPdf = !values["skip-pdf"];
     await build(papers, withPdf);
     console.log(`构建完成：dist/ 含 ${papers.length} 个详情页${withPdf ? `和 ${papers.length} 份 PDF` : "（跳过 PDF）"}。`);
+    console.log("构建报告：dist/build-report.json");
   }
 } catch (error) {
   console.error(`lunarXiv 构建失败\n${error.message}`);

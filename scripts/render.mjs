@@ -3,6 +3,7 @@ import { doiHref } from "./papers.mjs";
 const escapeMap = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const longDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 const monthYear = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+export const AFFILIATION = "Yachiyo University";
 
 export function escapeHtml(text) {
   return text.replace(/[&<>"']/g, (character) => escapeMap[character]);
@@ -36,7 +37,7 @@ function renderLayout({ title, canonical, root = "./", main, script = "" }) {
     <div class="header-top">
       <div class="header-top-left">
         <img src="${root}assets/image/university-logo.png" alt="" class="header-crest">
-        <span class="header-school-name">Yachiyo University</span>
+        <span class="header-school-name">${AFFILIATION}</span>
       </div>
       <span class="header-top-right">We gratefully acknowledge support from the Asahi Foundation.</span>
     </div>
@@ -51,7 +52,7 @@ function renderLayout({ title, canonical, root = "./", main, script = "" }) {
       <span class="header-divider" aria-hidden="true"></span>
       <div class="header-university">
         <img src="${root}assets/image/university-logo.png" alt="" class="header-crest-inline">
-        <span class="header-university-name">Yachiyo University</span>
+        <span class="header-university-name">${AFFILIATION}</span>
       </div>
       <form class="header-search-box" action="${root}" role="search">
         <input type="search" name="q" placeholder="Search..." aria-label="Search papers">
@@ -99,7 +100,7 @@ function renderAuthors(authors, root) {
   ).join(", ");
 }
 
-function renderResult({ metadata, abstractText }, withPdf) {
+function renderResult({ metadata, preview: { abstractText } }, withPdf) {
   const { id, title, authors, keywords, date } = metadata;
   const detail = paperPath(id);
   const tags = keywords.slice(0, 3).map((keyword, index) =>
@@ -141,7 +142,7 @@ export function renderHome(papers, siteUrl, withPdf) {
   });
 }
 
-export function renderPaper({ metadata, abstractHtml, bodyHtml }, siteUrl, withPdf) {
+export function renderPaper({ metadata, preview: { abstractHtml, bodyHtml, referencesHtml } }, siteUrl, withPdf) {
   const { id, title, authors, keywords, subjects, date, doi, status } = metadata;
   const root = "../../";
 
@@ -173,7 +174,7 @@ export function renderPaper({ metadata, abstractHtml, bodyHtml }, siteUrl, withP
           <strong>[v1]</strong> <time datetime="${date}">${longDate.format(new Date(date))}</time>
         </p>
       </section>
-      <div class="paper-body">${bodyHtml}</div>
+      <div class="paper-body">${bodyHtml}${referencesHtml ? `<h2>参考文献</h2>\n${referencesHtml}` : ""}</div>
     </article>
     ${withPdf ? `<aside class="sidebar">
       <div class="sidebar-box">
