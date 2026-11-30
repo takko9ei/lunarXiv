@@ -91,7 +91,7 @@ img {
 }
 
 /****************************************
- *  红色顶栏（logo、校徽校名、搜索、菜单）
+ *  红色顶栏（logo、校徽校名、搜索）
  ****************************************/
 .header-bottom {
   background-color: #b31b1b;
@@ -216,13 +216,9 @@ img {
   flex-shrink: 0;
 }
 
-.header-search-box input,
-.header-search-box select {
+.header-search-box input {
   margin: 0;
   padding: 0 0.5em;
-}
-
-.header-search-box input {
   font-size: 12px;
   line-height: 1.5;
   height: 2.25em;
@@ -252,25 +248,8 @@ img {
   color: #fff;
 }
 
-/* 菜单按钮：仅手机显示 */
-.header-menu-btn {
-  display: none;
-  color: #fff;
-  font-size: 1.5rem;
-  padding: 0.25em 0.4em;
-  line-height: 1;
-  text-decoration: none;
-  align-items: center;
-  justify-content: center;
-}
-
-.header-menu-btn:hover {
-  text-decoration: none;
-  opacity: 0.9;
-}
-
 /****************************************
- *  首页主内容区（列表、标题、摘要等来自 data，使用中文衬线字体）
+ *  首页主内容区（列表、标题、摘要）
  ****************************************/
 .main-container {
   margin: 0.7em;
@@ -287,50 +266,6 @@ h1.page-title {
   font-size: 22px;
   margin-bottom: 20px;
   text-align: center;
-}
-
-/****************************************
- *  分页
- ****************************************/
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 20px 0;
-  font-size: 14px;
-}
-
-.pagination-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 20px 0 0;
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-
-.page-link {
-  padding: 5px 10px;
-  border: 1px solid #ccc;
-  color: #333;
-  border-radius: 3px;
-}
-
-.page-link.active {
-  background-color: #0055aa;
-  color: white;
-  border-color: #0055aa;
-}
-
-.page-link:hover:not(.active) {
-  background-color: #eee;
-  text-decoration: none;
-}
-
-.pagination .page-link.disabled {
-  pointer-events: none;
-  background-color: #e0e0e0;
-  color: #999;
 }
 
 /****************************************
@@ -424,34 +359,9 @@ h1.page-title {
   font-weight: bold;
 }
 
-/* 加载中 / 错误态 */
-.loading {
-  font-style: italic;
+.search-message {
   color: #555;
-  margin: 1rem 0;
-}
-
-.paper-not-found {
   text-align: center;
-  padding: 2rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background: #f8f8f8;
-}
-
-.paper-not-found h2 {
-  font-size: 20px;
-  color: #b31b1b;
-  margin: 0 0 0.75rem 0;
-}
-
-.paper-not-found p {
-  margin: 0 0 1rem 0;
-  color: #333;
-}
-
-.paper-not-found a {
-  color: #0000ff;
 }
 
 /****************************************
@@ -467,21 +377,26 @@ h1.page-title {
   overflow: auto;
 }
 
-/* 详情主栏：标题、作者、摘要等来自 data，使用中文衬线字体 */
+/* 详情主栏：标题、作者、摘要 */
 .main-column {
   margin: 0 0 1em 0;
   padding: 0;
-  width: calc(100% - 18em);
+  width: calc(100% - 17em);
   float: left;
   min-width: 0;
   font-family: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif CN", SimSun, "Songti SC", Georgia, "Times New Roman", serif;
+}
+
+.main-column:only-child {
+  width: 100%;
 }
 
 /* 侧栏 extra-services (arXiv.css .extra-services) */
 .sidebar {
   float: right;
   margin: 0;
-  width: 18em;
+  width: 16em;
+  box-sizing: border-box;
   font-size: 14px;
   border-left: 0.35em solid #ddd;
   padding-left: 0.5em;
@@ -523,26 +438,44 @@ h1.paper-title {
   padding: 0;
 }
 
-.abstract-block .abstract-prefix {
-  font-weight: bold;
-  display: block;
-  margin-bottom: 5px;
+.abstract-block h2,
+.paper-body h2 {
+  font-size: 1.15em;
+  margin: 0 0 0.35em;
 }
 
-.abstract-text {
+.abstract-block p,
+.paper-body p {
   text-align: justify;
+  margin: 0 0 0.75em;
+}
+
+.paper-body {
+  margin: 1.5em 20px;
+  overflow-wrap: anywhere;
+}
+
+.paper-body img,
+.abstract-block img {
+  max-width: 100%;
+  height: auto;
+}
+
+.paper-body pre {
+  overflow-x: auto;
 }
 
 /* 详情页元数据表格 */
 .metatable {
   font-size: 0.95em !important;
   line-height: 1.5;
-  margin: 0 0 1.5em 20px;
-  width: 100%;
+  margin: 0 20px 1.5em;
+  overflow-wrap: anywhere;
   border-spacing: 0;
 }
 
-.metatable td {
+.metatable td,
+.metatable th {
   padding: 0.1em 0.5em 0 0;
   vertical-align: top;
 }
@@ -552,7 +485,6 @@ h1.paper-title {
   color: #333;
   white-space: nowrap;
   text-align: right;
-  width: 100px;
 }
 
 /* 侧栏各个区块 */
@@ -576,16 +508,6 @@ h1.paper-title {
   border-bottom: 1px solid #ddd;
 }
 
-.access-paper-list {
-  list-style: none;
-  padding: 0;
-  margin: 0.3em 0 0 0;
-}
-
-.access-paper-list li {
-  margin-bottom: 8px;
-}
-
 .download-btn {
   background-color: #fff;
   border: 1px solid #ccc;
@@ -603,20 +525,6 @@ h1.paper-title {
   border-color: #bbb;
 }
 
-.browse-context {
-  font-size: 13px;
-}
-
-.browse-context .browse-sep {
-  margin: 0 5px;
-  color: #999;
-}
-
-.browse-nav {
-  margin: 5px 0;
-  padding: 0.2em 0 0 0;
-}
-
 /* 详情页 Submission history 区块 */
 .submission-history-block {
   margin: 1.5em 0 1.5em 20px;
@@ -624,7 +532,7 @@ h1.paper-title {
   line-height: 1.5em;
 }
 
-.submission-history-block h3 {
+.submission-history-block h2 {
   font-size: 120%;
   margin: 0 0 0.25em 0;
   font-weight: bold;
@@ -674,7 +582,7 @@ footer ul {
   margin: 0;
 }
 
-/* 三列均匀分布 */
+/* 页脚链接 */
 .footer-content {
   max-width: 1000px;
   margin: 0 auto;
@@ -713,6 +621,16 @@ footer ul {
   width: 14px;
   text-align: center;
   margin-right: 5px;
+}
+
+.site-disclaimer {
+  max-width: 1000px;
+  margin: 1em auto 0;
+  text-align: center;
+}
+
+.site-disclaimer strong {
+  display: block;
 }
 
 /* 页脚弹窗：风格与页面一致 */
@@ -814,31 +732,13 @@ footer ul {
   .header-university {
     display: flex;
   }
-
-  .header-search-box {
-    margin-left: auto;
-  }
-
-  .header-search-box input {
-    display: none;
-  }
-
-  .header-search-box button {
-    display: none;
-  }
-
-  .header-menu-btn {
-    display: flex;
-    flex-shrink: 0;
-  }
 }
 
 /****************************************
- *  响应式：≤500px 手机（红条仅：logo 图 | 校徽 | 搜索 | 菜单）
+ *  响应式：≤500px 手机（红条展示 logo、校徽与搜索）
  ****************************************/
 @media screen and (max-width: 500px) {
   .header-bottom {
-    height: 80px;
     min-height: 80px;
     align-items: center;
     padding: 0 0.5em;
@@ -874,18 +774,14 @@ footer ul {
   }
 
   .header-search-box {
-    margin-left: auto;
+    flex: 1 1 160px;
+    padding: 0.25em 0 0.5em;
   }
 
   .header-search-box input {
-    width: 120px;
-    max-width: 40vw;
+    width: 140px;
+    min-width: 0;
     font-size: 11px;
-  }
-
-  .header-menu-btn {
-    display: flex;
-    flex-shrink: 0;
   }
 
   /* 主内容区窄屏微调（原 481px 逻辑合并） */
@@ -915,23 +811,9 @@ footer ul {
     text-align: left;
   }
 
-  .header-search-box input {
-    width: 100%;
-    max-width: 280px;
-  }
-
   .main-container {
     margin: 0.7em;
     padding: 15px 10px;
-  }
-
-  .pagination {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .pagination-list {
-    margin: 0 10px 5px 0;
   }
 
   /* 详情页窄屏布局 */
@@ -986,7 +868,8 @@ footer ul {
     font-size: 0.9em;
   }
 
-  .abstract-block {
+  .abstract-block,
+  .paper-body {
     margin: 0.5em 0 1em 0;
   }
 
@@ -1002,7 +885,7 @@ footer ul {
     box-shadow: inset 0px -6px 15px 0px rgba(219, 219, 219, 1);
   }
 
-  .submission-history-block h3 {
+  .submission-history-block h2 {
     font-size: 1em;
   }
 
@@ -1041,21 +924,58 @@ footer ul {
 /****************************************
  *  打印样式
  ****************************************/
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
 @media print {
-  .header-top,
-  .header-search-box,
-  .pagination,
-  #pagination,
-  #pagination-bottom,
-  .sidebar {
+  body::before,
+  body > header,
+  .header-breadcrumbs a,
+  .header-breadcrumbs span,
+  .sidebar,
+  .footer-content,
+  .footer-modal {
     display: none !important;
   }
 
+  .content-wrapper,
   .main-column {
-    width: 100%;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    float: none;
+    overflow: visible;
   }
 
-  .header-breadcrumbs {
-    font-size: 18px;
+  h1.paper-title,
+  h2 {
+    break-after: avoid;
+  }
+
+  .header-breadcrumbs,
+  h1.paper-title,
+  .detail-authors,
+  .abstract-block,
+  .metatable,
+  .submission-history-block,
+  .paper-body {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .metatable,
+  .submission-history-block {
+    break-inside: avoid;
+  }
+
+  footer {
+    break-inside: avoid;
+    margin: 1.5em 0 0;
+    padding: 0.5em 0 0;
+    background: none;
+    font-size: 0.8em;
   }
 }

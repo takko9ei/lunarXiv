@@ -1,76 +1,78 @@
 # lunarXiv
 
-A static, arXiv-style paper archive created as fanwork for **「超かぐや姫！」** (Cosmic Princess Kaguya). It hosts a collection of fictional papers set within the story’s universe.
+**「超かぐや姫！」** 的粉丝向静态论文归档站，沿用 arXiv 风格，收录作品世界观内的虚构论文。首页按论文日期倒序显示全量列表，可按编号、标题、作者或其他元数据搜索。每篇论文都有独立详情页与 PDF 下载链接。
 
-**「超かぐや姫！」** 的粉丝向静态论文归档站，仿 arXiv 风格，收录设定于作品世界观内的虚构论文。
+A static, arXiv-style archive of fictional papers from the world of **「超かぐや姫！」** (Cosmic Princess Kaguya).
 
----
+[访问 lunarXiv](https://takko9ei.github.io/lunarXiv/)
 
-## How to Use / 使用说明
+## 本地构建
 
-### English
+需要 Node.js 24 和 npm。Linux x64 使用 npm 依赖自带的无头 Chromium。PDF 需要系统有可用中文字体，推荐 Noto Serif CJK SC。在 Debian 或 Ubuntu 上可通过 `sudo apt-get install fonts-noto-cjk` 安装。
 
-- **Browse** — Open the site and scroll the list. Use pagination at the top and bottom to switch pages.
-- **View details** — Click a paper’s **ID** (e.g. `2401.00001`) or the **▽ More** link to open its detail page (title, authors, abstract, metadata, submission history, and optional full content).
-- **PDF** — On the list page, use the **pdf** link next to each paper to open or download the PDF. On the detail page, use the **Download PDF** button in the sidebar.
-- The site is static (HTML + CSS + JS, no backend). Data is loaded from `data/papers.json`. You can run it locally by opening `index.html` in a browser or using any static server (e.g. `npx serve`). Live demo: **https://takko9ei.github.io/lunarXiv/**
+```sh
+npm ci
+npm run build
+python3 -m http.server --directory dist 8000
+```
 
-### 中文
+打开 <http://localhost:8000/> 预览。依赖、浏览器运行库和字体准备好后，构建及预览可在断网环境中运行。macOS、Windows、Linux ARM64 或需要自定义浏览器的环境，可通过 `LUNARXIV_CHROMIUM_PATH` 指定本机 Chrome 或 Chromium 可执行文件的绝对路径。
 
-- **浏览** — 打开站点后可在首页列表中浏览论文，通过顶部与底部的分页切换页码。
-- **查看详情** — 点击论文 **编号**（如 `2401.00001`）或 **▽ More** 进入详情页，可查看标题、作者、摘要、元数据、Submission history 及（若有）全文。
-- **PDF** — 在列表页使用每条论文旁的 **pdf** 链接可打开或下载 PDF；在详情页使用侧栏的 **Download PDF** 按钮。
-- 本站为纯静态（HTML + CSS + JS，无后端），数据来自 `data/papers.json`。本地可直接用浏览器打开 `index.html`，或使用静态服务器（如 `npx serve`）。在线访问：**https://takko9ei.github.io/lunarXiv/**
+- `npm run validate` 只检查论文文件。
+- `npm run build -- --skip-pdf` 生成静态站并省略 PDF 下载链接，适合快速预览和 CI。
+- `npm run build` 生成完整站点，含每篇论文的 PDF。
 
----
+## 目录
+
+| 路径 | 用途 |
+| --- | --- |
+| `content/papers/<id>/index.md` | 论文的 YAML 元数据和 Markdown 内容 |
+| `scripts/` | 校验、渲染、PDF 生成和投稿脚手架 |
+| `css/`、`assets/image/`、`js/` | 站点样式、静态图片、搜索和页脚交互 |
+| `dist/` | 可部署的首页、独立详情页、PDF、元数据索引和 sitemap，已加入 Git 忽略列表 |
+| `.github/workflows/` | CI 和 GitHub Pages 发布工作流 |
+
+详见 [架构与数据流](docs/architecture.md)。
+
+## 投稿
+
+```sh
+npm run new-paper
+npm run new-paper -- --date 2046-03-21
+npm run new-paper -- --date 2046-03-21 --id 4603.00442
+```
+
+编号格式为 `YYMM.序号`，前四位取论文日期中的两位年份和月份。序号为五位数字，从 `00001` 开始。同月自动编号取已有最大序号加一，最大为 `99999`。日期默认为 UTC 当天，指定 `--id` 时编号月份需与日期一致。已有目录会保留原样。
+
+打开生成的 `index.md`，填写 YAML 中的 `title`、`authors`、`keywords` 和 `doi`。在 `## 摘要` 下写摘要，在 `## 正文` 或自定的二级小节下写全文，最后在 `## 参考文献` 下写 Markdown 列表。没有参考文献时保留标题并留空。提交稿件前运行 `npm run validate`。
+
+也可将排版后的稿件发送到 [lzh310@outlook.com](mailto:lzh310@outlook.com)，由站主审核发布。
+
+## GitHub Pages 发布
+
+1. 由仓库管理员在 GitHub 打开 **Settings → Pages → Build and deployment → Source**，手动选择 **GitHub Actions**。这一步需要仓库设置配合。[GitHub Pages 发布源说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow)
+2. 分支推送和 PR 由 `ci.yml` 校验并构建静态站。推送到 `main` 时，`deploy.yml` 生成含 PDF 的完整站点，将 `dist/` 上传为 Pages artifact，并部署到 `github-pages` 环境。
+3. 在 GitHub **Actions** 查看部署结果和站点地址。
 
 ## Fictional Content Disclaimer / 虚构内容声明
 
-### English
-
 This site is a **fanwork** by **ameato9ei**. All articles, research data, and conclusions published here are **creative or fictional** and are **not** real scientific research. This site and its contents are **not** affiliated with any real academic institution, government, company, or research organization. Please distinguish clearly between fictional content and real science.
-
-### 中文
 
 本站为 **ameato9ei** 的 **粉丝作品**。本站发表的所有文章、研究数据及结论均为 **创作或想象产物**，**并非**真实的科学研究报告。本站及站内内容与现实中任何真实的学术机构、政府、公司或科研组织 **均无关联**。请读者务必区分虚构内容与现实科学。
 
----
+## 联系方式
 
-## Contributing / 投稿方式
-
-### English
-
-If you would like to contribute a (pseudo-)paper: write and format it, then send it to me by email. I will review and publish suitable submissions.
-
-**Email:** lzh310@outlook.com
-
-### 中文
-
-欢迎投稿（伪）论文：请将写好的稿件排版后通过邮件发给我，我审核后会发布。
-
-**邮箱：** lzh310@outlook.com
-
----
-
-## Contact / 联系方式
-
-- **QQ:** 2575639107
-- **小红书:** hifianatomia0107
-- **Twitter:** ameato9ei
-- **Email:** lzh310@outlook.com
-
----
+- QQ 2575639107
+- 小红书 hifianatomia0107
+- Twitter ameato9ei
+- 邮箱 lzh310@outlook.com
 
 ## About Updates / 关于更新
 
 I plan to **keep updating** this project: adding new papers, improving the layout, and fixing issues as needed. The repository will be updated periodically. Star or watch the repo if you want to stay in the loop.
-TODO: Add English localization, transfer repo to lunarXiv168.github.io under organization lunarXiv168 created by me.
 
 我会 **持续更新** 本项目：补充新论文、优化页面与交互、修复问题等。仓库会不定期更新，如需关注可 Star 或 Watch 本仓库。
-下一步：添加英文适配；迁移页面至位于我创建的同名组织下的lunarXiv168.github.io，换取较好的辨识性。
 
----
+计划添加英文适配，并将站点迁移至 lunarXiv168 同名组织的 GitHub Pages。
 
-## Repository / 仓库
-
-**GitHub:** https://github.com/takko9ei/lunarXiv
+[GitHub 仓库](https://github.com/takko9ei/lunarXiv)
