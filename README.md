@@ -18,21 +18,22 @@ python3 -m http.server --directory dist 8000
 
 打开 <http://localhost:8000/> 预览。依赖、浏览器运行库和字体准备好后，构建及预览可在断网环境中运行。macOS、Windows、Linux ARM64 或需要自定义浏览器的环境，可通过 `LUNARXIV_CHROMIUM_PATH` 指定本机 Chrome 或 Chromium 可执行文件的绝对路径。
 
-- `npm run validate` 只检查论文文件。
+- `npm run validate` 检查论文元数据、网站预览和 PDF 全文，并列出全文缺失或篇幅不足的警告。
 - `npm run build -- --skip-pdf` 生成静态站并省略 PDF 下载链接，适合快速预览和 CI。
-- `npm run build` 生成完整站点，含每篇论文的 PDF。
+- `npm run build` 生成完整站点，含每篇论文的 IEEE conference 风格 PDF。构建报告见 `dist/build-report.json`。
 
 ## 目录
 
 | 路径 | 用途 |
 | --- | --- |
-| `content/papers/<id>/index.md` | 论文的 YAML 元数据和 Markdown 内容 |
+| `content/papers/<id>/index.md` | 论文的 YAML 元数据和网站预览 |
+| `content/papers/<id>/full.md` | PDF 使用的 Markdown 全文 |
 | `scripts/` | 校验、渲染、PDF 生成和投稿脚手架 |
 | `css/`、`assets/image/`、`js/` | 站点样式、静态图片、搜索和页脚交互 |
 | `dist/` | 可部署的首页、独立详情页、PDF、元数据索引和 sitemap，已加入 Git 忽略列表 |
 | `.github/workflows/` | CI 和 GitHub Pages 发布工作流 |
 
-详见 [架构与数据流](docs/architecture.md)。
+详见 [架构与数据流](docs/architecture.md)和[写作规范](docs/writing-guide.md)。
 
 ## 投稿
 
@@ -44,7 +45,7 @@ npm run new-paper -- --date 2046-03-21 --id 4603.00442
 
 编号格式为 `YYMM.序号`，前四位取论文日期中的两位年份和月份。序号为五位数字，从 `00001` 开始。同月自动编号取已有最大序号加一，最大为 `99999`。日期默认为 UTC 当天，指定 `--id` 时编号月份需与日期一致。已有目录会保留原样。
 
-打开生成的 `index.md`，填写 YAML 中的 `title`、`authors`、`keywords` 和 `doi`。在 `## 摘要` 下写摘要，在 `## 正文` 或自定的二级小节下写全文，最后在 `## 参考文献` 下写 Markdown 列表。没有参考文献时保留标题并留空。提交稿件前运行 `npm run validate`。
+在生成的 `index.md` 填写 YAML 中的 `title`、`authors`、`keywords` 和 `doi`，并在 Markdown 正文写摘要和预览。在同目录的 `full.md` 写 PDF 用的摘要、完整正文和参考文献。提交稿件前运行 `npm run validate`，并用 `npm run build` 查看双栏 PDF。
 
 也可将排版后的稿件发送到 [lzh310@outlook.com](mailto:lzh310@outlook.com)，由站主审核发布。
 

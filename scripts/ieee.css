@@ -1,0 +1,204 @@
+@page {
+  size: letter;
+  margin: 0.75in 0.625in 1in;
+
+  @bottom-left {
+    content: "lunarXiv · 虚构研究";
+    font: 8pt "Times New Roman", "Liberation Serif", "Noto Serif CJK SC", serif;
+  }
+
+  @bottom-center {
+    content: counter(page);
+    font: 9pt "Times New Roman", "Liberation Serif", serif;
+  }
+}
+
+body {
+  margin: 0;
+  color: #000;
+  font: 10pt/1.24 "Times New Roman", "Liberation Serif", "Noto Serif CJK SC", serif;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+header {
+  margin: 0 0 0.25in;
+  text-align: center;
+  break-inside: avoid;
+  break-after: avoid;
+}
+
+h1 {
+  margin: 0 0 0.12in;
+  font-size: 22pt;
+  font-weight: normal;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.authors {
+  margin: 0 0 2pt;
+  font-size: 11pt;
+}
+
+.affiliation {
+  margin: 0;
+  font-style: italic;
+}
+
+.columns {
+  column-count: 2;
+  column-gap: 0.25in;
+  counter-reset: section subsection equation reference;
+  text-align: justify;
+}
+
+.abstract,
+.index-terms {
+  margin: 0 0 6pt;
+  font-size: 9pt;
+  font-weight: bold;
+}
+
+.abstract > p:first-of-type {
+  display: inline;
+}
+
+p {
+  margin: 0 0 3pt;
+  orphans: 2;
+  widows: 2;
+}
+
+.paper-body > p {
+  text-indent: 1em;
+}
+
+h2, h3, h4, h5, h6 {
+  margin: 8pt 0 4pt;
+  font-size: 10pt;
+  break-after: avoid;
+}
+
+h2 {
+  font-weight: normal;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.paper-body > h2 {
+  counter-reset: subsection;
+}
+
+.paper-body > h2:not(.acknowledgment)::before {
+  counter-increment: section;
+  content: counter(section, upper-roman) ". ";
+}
+
+.paper-body > h3 {
+  font-style: italic;
+  font-weight: normal;
+  text-align: left;
+}
+
+.paper-body > h3::before {
+  counter-increment: subsection;
+  content: counter(subsection, upper-alpha) ". ";
+}
+
+.paper-body > p:has(+ table) {
+  font-size: 8pt;
+  text-align: center;
+  text-indent: 0;
+  break-after: avoid;
+}
+
+table {
+  width: 100%;
+  margin: 0 0 6pt;
+  border-collapse: collapse;
+  font-size: 8pt;
+  text-align: center;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+th, td {
+  padding: 2pt;
+  border: 0.5pt solid #000;
+}
+
+pre {
+  margin: 4pt 0;
+  font: 9pt/1.3 "Liberation Mono", "Noto Sans Mono CJK SC", monospace;
+  white-space: pre-wrap;
+  break-inside: avoid;
+}
+
+pre code {
+  font: inherit;
+}
+
+pre:has(> .language-equation) {
+  position: relative;
+  padding-inline: 2em;
+  font: inherit;
+  text-align: center;
+  counter-increment: equation;
+}
+
+pre:has(> .language-equation)::after {
+  position: absolute;
+  inset: 0 0 auto auto;
+  content: "(" counter(equation) ")";
+}
+
+pre:has(> .language-figure),
+.paper-body > p:has(> img:only-child) {
+  text-align: center;
+  text-indent: 0;
+  break-after: avoid;
+}
+
+img {
+  max-width: 100%;
+}
+
+.paper-body > pre:has(> .language-figure) + p,
+.paper-body > p:has(> img:only-child) + p {
+  margin-bottom: 6pt;
+  font-size: 8pt;
+  text-align: left;
+  text-indent: 0;
+}
+
+.references {
+  font-size: 8pt;
+  text-align: left;
+}
+
+.references > :is(ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.references > :is(ol, ul) > li {
+  position: relative;
+  margin-bottom: 2pt;
+  padding-inline-start: 2em;
+  counter-increment: reference;
+  break-inside: avoid;
+}
+
+.references > :is(ol, ul) > li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  content: "[" counter(reference) "]";
+}
+
+a {
+  color: inherit;
+}

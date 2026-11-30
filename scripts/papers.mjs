@@ -7,6 +7,7 @@ import { parse } from "yaml";
 export const ROOT = fileURLToPath(new URL("../", import.meta.url));
 export const PAPERS_DIR = join(ROOT, "content", "papers");
 export const PAPER_ID_PATTERN = /^\d{2}(?:0[1-9]|1[0-2])\.(?!00000)\d{5}$/;
+export const MIN_FULL_TEXT_CHARACTERS = 2400;
 
 const requiredFields = ["id", "title", "authors", "date", "keywords", "doi"];
 const allowedFields = new Set([...requiredFields, "subjects", "status"]);
@@ -112,7 +113,7 @@ function parseBody(body) {
     throw new Error("正文小节需要填写内容");
   }
 
-  const abstractText = abstract
+  const inlineText = (items) => items
     .flatMap((token) => token.children ?? [])
     .map((token) => {
       if (token.type === "softbreak" || token.type === "hardbreak") return " ";
@@ -121,13 +122,49 @@ function parseBody(body) {
     })
     .join("")
     .trim();
+  for (const { index, title } of headings.slice(1, -1)) {
+    if (title === "致谢") tokens[index].attrJoin("class", "acknowledgment");
+  }
   const render = (items) => markdown.renderer.render(items, markdown.options, env);
   const references = tokens.slice(referencesHeading.index);
+  const abstractText = inlineText(abstract);
   return {
     abstractText,
     abstractHtml: render(abstract),
-    bodyHtml: render(bodyTokens) + (references.length > 3 ? render(references) : ""),
+    bodyHtml: render(bodyTokens),
+    referencesHtml: references.length > 3 ? render(references.slice(3)) : "",
+    characters: (abstractText + inlineText(bodyTokens)).match(/[\p{L}\p{N}]/gu)?.length ?? 0,
   };
+}
+
+async function loadFullText(path) {
+  const file = relative(ROOT, path).replaceAll("\\", "/");
+  const warn = (code, message, fullText = null) => ({ fullText, warning: { code, file, message } });
+  let source;
+  try {
+    source = await readFile(path, "utf8");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    return warn("missing-full-text", "缺少全文，PDF 使用 index.md 预览。");
+  }
+
+  if (!source.trim()) {
+    return warn("short-full-text", `全文为空，建议至少 ${MIN_FULL_TEXT_CHARACTERS} 个字母或数字，PDF 使用 index.md 预览。`);
+  }
+  let fullText;
+  try {
+    fullText = parseBody(source.replace(/^\uFEFF/, ""));
+  } catch (error) {
+    return warn("invalid-full-text", `${error.message}。PDF 使用 index.md 预览。`);
+  }
+  if (fullText.characters < MIN_FULL_TEXT_CHARACTERS) {
+    return warn(
+      "short-full-text",
+      `全文计 ${fullText.characters} 个字母或数字，低于 ${MIN_FULL_TEXT_CHARACTERS} 的篇幅阈值，PDF 可能不足 2 页。`,
+      fullText,
+    );
+  }
+  return { fullText, warning: null };
 }
 
 export async function loadPapers() {
@@ -145,7 +182,7 @@ export async function loadPapers() {
       }
 
       const metadata = validateMetadata(parse(match[1]), directory.name, seenIds);
-      papers.push({ metadata, ...parseBody(match[2]) });
+      papers.push({ metadata, preview: parseBody(match[2]) });
     } catch (error) {
       errors.push(`${relative(ROOT, path)} — ${error.message}`);
     }
@@ -156,7 +193,11 @@ export async function loadPapers() {
   if (papers.length === 0) {
     throw new Error("content/papers/ 下没有论文");
   }
-  return papers.sort((a, b) =>
+  const sorted = papers.sort((a, b) =>
     b.metadata.date.localeCompare(a.metadata.date) || b.metadata.id.localeCompare(a.metadata.id),
   );
+  return Promise.all(sorted.map(async (paper) => ({
+    ...paper,
+    ...await loadFullText(join(PAPERS_DIR, paper.metadata.id, "full.md")),
+  })));
 }

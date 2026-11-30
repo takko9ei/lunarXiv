@@ -1,11 +1,39 @@
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { createBrotliDecompress } from "node:zlib";
 import puppeteer from "puppeteer-core";
-import { paperPath } from "./render.mjs";
+import { AFFILIATION, escapeHtml, paperPath } from "./render.mjs";
+
+function renderIeee({ metadata, preview, fullText }, stylesheet, baseUrl) {
+  const { title, authors, keywords } = metadata;
+  const { abstractHtml, bodyHtml, referencesHtml } = fullText ?? preview;
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>${escapeHtml(title)}</title>
+  <base href="${escapeHtml(baseUrl)}">
+  <style>${stylesheet}</style>
+</head>
+<body>
+  <header>
+    <h1>${escapeHtml(title)}</h1>
+    <p class="authors">${authors.map(escapeHtml).join("、")}</p>
+    <p class="affiliation">${AFFILIATION}</p>
+  </header>
+  <main class="columns">
+    <div class="abstract"><b lang="en"><i>Abstract</i>—</b>${abstractHtml}</div>
+    <p class="index-terms"><b lang="en"><i>Index Terms</i>—</b>${keywords.map(escapeHtml).join("，")}</p>
+    <div class="paper-body">${bodyHtml}</div>
+    ${referencesHtml ? `<section class="references"><h2 lang="en">References</h2>${referencesHtml}</section>` : ""}
+  </main>
+</body>
+</html>
+`;
+}
 
 async function launchBrowser(workspace) {
   const customBrowser = process.env.LUNARXIV_CHROMIUM_PATH;
@@ -36,8 +64,12 @@ async function launchBrowser(workspace) {
 
 export async function generatePdfs(stage, papers, workspace) {
   const pdfDir = join(stage, "assets", "pdf");
+  const printDir = join(workspace, "print");
   await mkdir(pdfDir, { recursive: true });
-  const localRoot = pathToFileURL(stage + sep).href;
+  await mkdir(printDir);
+  const siteRoot = pathToFileURL(stage + sep).href;
+  const printRoot = pathToFileURL(printDir + sep).href;
+  const stylesheet = await readFile(new URL("./ieee.css", import.meta.url), "utf8");
 
   const browser = await launchBrowser(workspace);
   try {
@@ -46,13 +78,17 @@ export async function generatePdfs(stage, papers, workspace) {
     await page.setRequestInterception(true);
     page.on("request", (request) => {
       const url = request.url();
-      return url.startsWith(localRoot) || url.startsWith("data:") ? request.continue() : request.abort();
+      return url.startsWith(siteRoot) || url.startsWith(printRoot) || url.startsWith("data:")
+        ? request.continue()
+        : request.abort();
     });
     await page.emulateMediaType("print");
-    for (const { metadata: { id } } of papers) {
-      const html = pathToFileURL(join(stage, paperPath(id), "index.html"));
+    for (const paper of papers) {
+      const { id } = paper.metadata;
+      const html = join(printDir, id + ".html");
       try {
-        await page.goto(html.href, { waitUntil: "load" });
+        await writeFile(html, renderIeee(paper, stylesheet, new URL(paperPath(id), siteRoot).href));
+        await page.goto(pathToFileURL(html).href, { waitUntil: "load" });
         await page.pdf({
           path: join(pdfDir, id + ".pdf"),
           preferCSSPageSize: true,

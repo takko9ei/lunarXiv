@@ -1,4 +1,4 @@
-import { mkdir, readdir, rmdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { stringify } from "yaml";
@@ -24,7 +24,7 @@ async function createPaper(id, date) {
     throw error;
   }
 
-  const source = `---
+  const preview = `---
 ${stringify({ id, title: "", authors: [], date, keywords: [], doi: "" }).trimEnd()}
 # subjects: []
 # status: submitted
@@ -36,15 +36,28 @@ ${stringify({ id, title: "", authors: [], date, keywords: [], doi: "" }).trimEnd
 
 ## 参考文献
 `;
+  const fullText = `## 摘要
 
-  const path = join(directory, "index.md");
+## INTRODUCTION / 引言
+
+## METHODS / 方法
+
+## RESULTS / 结果
+
+## DISCUSSION / 讨论
+
+## CONCLUSION / 结论
+
+## 参考文献
+`;
   try {
-    await writeFile(path, source, { flag: "wx" });
+    await writeFile(join(directory, "index.md"), preview, { flag: "wx" });
+    await writeFile(join(directory, "full.md"), fullText, { flag: "wx" });
   } catch (error) {
-    await rmdir(directory).catch(() => {});
+    await rm(directory, { recursive: true, force: true });
     throw error;
   }
-  console.log(`已创建 ${relative(ROOT, path)}。填写元数据、摘要和正文后运行 npm run validate。`);
+  console.log(`已在 ${relative(ROOT, directory)} 创建 index.md 和 full.md。按 docs/writing-guide.md 填写后运行 npm run validate。`);
 }
 
 try {
