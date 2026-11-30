@@ -1,0 +1,19 @@
+{
+  "name": "lunarxiv",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "validate": "node scripts/build.mjs --validate",
+    "build": "node scripts/build.mjs",
+    "new-paper": "node scripts/new-paper.mjs"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "158.0.0",
+    "markdown-it": "15.0.3",
+    "puppeteer-core": "25.19.0",
+    "yaml": "2.9.1"
+  }
+}
